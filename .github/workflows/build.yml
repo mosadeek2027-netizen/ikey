@@ -31,17 +31,23 @@ jobs:
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           yes | sdkmanager --licenses
 
+      - name: Extract iKey ZIP
+        run: |
+          mkdir -p extracted
+          unzip -o iKey.zip -d extracted
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Build iKey APK
+        working-directory: extracted/iKey
         run: gradle :app:assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: iKey-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/iKey/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
