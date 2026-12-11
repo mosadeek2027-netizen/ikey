@@ -1,4 +1,3 @@
-
 name: Build iKey APK
 
 on:
@@ -35,6 +34,12 @@ jobs:
         run: |
           mkdir -p extracted
           unzip -o iKey.zip -d extracted
+
+      - name: Download word frequency lists for the suggestions
+        continue-on-error: true
+        run: |
+          python3 extracted/iKey/tools/gen_words.py || echo "::warning::Word lists could not be downloaded; the built-in short word list is used."
+          ls -la extracted/iKey/app/src/main/assets/words || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
